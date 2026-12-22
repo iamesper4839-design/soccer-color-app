@@ -124,6 +124,9 @@
         const colors = [
             {name: "赤（RED）", hex: "#ef4444"},
             {name: "青（BLUE）", hex: "#3b82f6"}
+    //{name: "緑（GREEN）", hex: "#22c55e"},
+    //{name: "黄色（YELLOW）", hex: "#eab308"},
+    //{name: "紫（PURPLE）", hex: "#a855f7"}
         ];
 
         let currentIndex = 0;
@@ -136,13 +139,18 @@
         const intervalInput = document.getElementById("intervalInput");
         const stageEl = document.getElementById("stage");
 
-        function renderColor(index) {
-            const item = colors[index];
-            markEl.style.backgroundColor = item.hex;
-            labelEl.textContent = item.name;
-            markEl.style.transform = "scale(1.06)";
-            setTimeout(() => {markEl.style.transform = "scale(1)";}, 120);
-        }
+        function renderColor() {
+    const randomIndex = Math.floor(Math.random() * colors.length);
+    const item = colors[randomIndex];
+
+    markEl.style.backgroundColor = item.hex;
+    labelEl.textContent = item.name;
+
+    markEl.style.transform = "scale(1.06)";
+    setTimeout(() => {
+        markEl.style.transform = "scale(1)";
+    }, 120);
+}
 
         function nextColor(avoidSame = true) {
             if (avoidSame && colors.length > 1) {
