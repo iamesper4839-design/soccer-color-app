@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>サッカー カラーサイン トレーニング</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #000000;
+            /* 全体を真っ黒な背景に変更 */
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            background: #1f2937;
+            padding: 14px 18px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 640px;
+        }
+
+        button,
+        input {
+            font-size: 16px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        button {
+            background: #2563eb;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button.stop {
+            background: #dc2626;
+        }
+
+        button.manual {
+            background: #374151;
+        }
+
+        input {
+            width: 76px;
+            text-align: center;
+            background: #111827;
+            color: #fff;
+            border: 1px solid #4b5563;
+        }
+
+        .stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .mark {
+            width: min(82vw, 480px);
+            height: min(82vw, 480px);
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+
+        .label {
+            margin-top: 24px;
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+        }
+
+        .hint {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="controls">
+        <button id="toggleBtn">自動再生</button>
+        <label>
+            間隔(秒):
+            <input id="intervalInput" type="number" min="0.5" max="10" step="0.5" value="2.0" />
+        </label>
+        <button id="nextBtn" class="manual">次の色</button>
+    </div>
+
+    <div class="stage" id="stage" title="画面タップで次の色へ">
+        <div class="mark" id="mark"></div>
+        <div class="label" id="label">赤（RED）</div>
+        <div class="hint">画面タップまたは「次の色」で切り替え</div>
+    </div>
+
+    <script>
+        const colors = [
+            {name: "赤（RED）", hex: "#ef4444"},
+            {name: "青（BLUE）", hex: "#3b82f6"}
+    //{name: "緑（GREEN）", hex: "#22c55e"},
+    //{name: "黄色（YELLOW）", hex: "#eab308"},
+    //{name: "紫（PURPLE）", hex: "#a855f7"}
+        ];
+
+        let currentIndex = 0;
+        let timerId = null;
+
+        const markEl = document.getElementById("mark");
+        const labelEl = document.getElementById("label");
+        const toggleBtn = document.getElementById("toggleBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const intervalInput = document.getElementById("intervalInput");
+        const stageEl = document.getElementById("stage");
+
+        function renderColor() {
+    const randomIndex = Math.floor(Math.random() * colors.length);
+    const item = colors[randomIndex];
+
+    markEl.style.backgroundColor = item.hex;
+    labelEl.textContent = item.name;
+
+    markEl.style.transform = "scale(1.06)";
+    setTimeout(() => {
+        markEl.style.transform = "scale(1)";
+    }, 120);
+}
+
+        function nextColor(avoidSame = true) {
+            if (avoidSame && colors.length > 1) {
+                let nextIdx = Math.floor(Math.random() * colors.length);
+                if (nextIdx === currentIndex) {
+                    nextIdx = (currentIndex + 1) % colors.length;
+                }
+                currentIndex = nextIdx;
+            } else {
+                currentIndex = (currentIndex + 1) % colors.length;
+            }
+            renderColor(currentIndex);
+        }
+
+        function stopAuto() {
+            if (timerId !== null) {
+                clearInterval(timerId);
+                timerId = null;
+            }
+            toggleBtn.textContent = "自動再生";
+            toggleBtn.classList.remove("stop");
+        }
+
+        function startAuto() {
+            stopAuto();
+            const sec = Math.max(0.5, parseFloat(intervalInput.value) || 2.0);
+            nextColor(true);
+            timerId = setInterval(() => nextColor(true), sec * 1000);
+            toggleBtn.textContent = "停止";
+            toggleBtn.classList.add("stop");
+        }
+
+        toggleBtn.addEventListener("click", () => {
+            if (timerId !== null) stopAuto();
+            else startAuto();
+        });
+
+        nextBtn.addEventListener("click", () => nextColor(true));
+        stageEl.addEventListener("click", (e) => {
+            if (e.target.closest(".controls")) return;
+            nextColor(true);
+        });
+
+        intervalInput.addEventListener("change", () => {
+            if (timerId !== null) startAuto();
+        });
+
+        renderColor(currentIndex);
+    </script>
+</body>
+
+</html>
